@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For You</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Cormorant:ital,wght@0,300;1,300&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #05080f;
+    color: #c8c0b0;
+    font-family: 'Cormorant Garamond', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .page {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 80px 40px 120px;
+  }
+
+  .name {
+    font-family: 'Cormorant', serif;
+    font-weight: 300;
+    font-style: italic;
+    font-size: clamp(2.8rem, 7vw, 4.2rem);
+    color: #e8dece;
+    letter-spacing: 0.04em;
+    margin-bottom: 12px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeUp 1.4s ease forwards 0.3s;
+  }
+
+  .divider {
+    width: 60px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #7a9ea8, transparent);
+    margin-bottom: 56px;
+    opacity: 0;
+    animation: fadeIn 1.4s ease forwards 0.9s;
+  }
+
+  .letter-body {
+    font-size: clamp(1.05rem, 2.5vw, 1.22rem);
+    font-weight: 300;
+    line-height: 2;
+    color: #b8b0a2;
+    opacity: 0;
+    animation: fadeIn 1.8s ease forwards 1.4s;
+  }
+
+  .letter-body p {
+    margin-bottom: 2em;
+  }
+
+  .letter-body p:last-child {
+    margin-bottom: 0;
+  }
+
+  em {
+    font-style: italic;
+    color: #ccc4b4;
+  }
+
+  .signature {
+    margin-top: 64px;
+    font-family: 'Cormorant', serif;
+    font-style: italic;
+    font-weight: 300;
+    font-size: 1.3rem;
+    color: #7a9ea8;
+    opacity: 0;
+    animation: fadeIn 1.8s ease forwards 2.4s;
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  @media (max-width: 500px) {
+    .page { padding: 60px 28px 100px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="c"></canvas>
+
+<div class="page">
+  <div class="name">For you.</div>
+  <div class="divider"></div>
+
+  <div class="letter-body">
+    <p>
+      I don't know why I'm writing this. You didn't ask for it. Nothing happened today that made me think I needed to say any of this. I just kept thinking about you until it turned into something I had to put somewhere.
+    </p>
+
+    <p>
+      I think about marrying you. Not in a distant, someday way. In a <em>specific</em> way. I think about what our mornings would look like. I think about the kind of home we'd build, not the house, but the feeling inside it. I think about the people we'd become if we got to grow up side by side instead of across an ocean from each other. I think about that a lot actually. What it would have been like to have known you earlier. To have sat next to you in a classroom. To have been close enough to just show up when something went wrong.
+    </p>
+
+    <p>
+      I hate the distance. I hate it in a way I can't really explain without sounding dramatic. It's not just that I miss you, it's that there's this whole version of being close to someone that we never get. The ordinary stuff. Sitting quietly in the same room. Falling asleep knowing the other person is nearby. Just existing together without having to coordinate it across time zones. I want that. I want the boring version of us just as badly as I want everything else.
+    </p>
+
+    <p>
+      I want to know what it feels like to just <em>be</em> with you. Not a call. Not a countdown. Just us, with nowhere to be, with no signal cutting out, with nothing separating us except maybe a few feet of space.
+    </p>
+
+    <p>
+      I don't say this kind of thing enough. I don't know why. It's all there, constantly. You are so much of what I think about when I think about the future. And I just wanted you to know that tonight, for no reason, on an ordinary day.
+    </p>
+
+    <p>
+      That's all. I love you.
+    </p>
+  </div>
+
+  <div class="signature">always yours.</div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+function createParticles() {
+  particles = [];
+  const count = Math.floor((W * H) / 14000);
+  for (let i = 0; i < count; i++) {
+    particles.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.2 + 0.2,
+      a: Math.random(),
+      speed: Math.random() * 0.15 + 0.03,
+      drift: (Math.random() - 0.5) * 0.08,
+      pulse: Math.random() * Math.PI * 2,
+      pulseSpeed: Math.random() * 0.008 + 0.003,
+      hue: Math.random() < 0.3 ? '180, 210, 220' : '200, 190, 170'
+    });
+  }
+}
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  const t = Date.now() * 0.001;
+
+  for (let p of particles) {
+    p.pulse += p.pulseSpeed;
+    const alpha = p.a * (0.4 + 0.3 * Math.sin(p.pulse));
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${p.hue}, ${alpha})`;
+    ctx.fill();
+    p.y -= p.speed;
+    p.x += p.drift;
+    if (p.y < -5) { p.y = H + 5; p.x = Math.random() * W; }
+    if (p.x < -5) p.x = W + 5;
+    if (p.x > W + 5) p.x = -5;
+  }
+
+  requestAnimationFrame(draw);
+}
+
+window.addEventListener('resize', () => { resize(); createParticles(); });
+resize();
+createParticles();
+draw();
+</script>
+</body>
+</html>
